@@ -7,8 +7,36 @@ import SelectedProject from './assets/Components/SelectedProject.jsx';
 function App() {
   const [projectsState,setProjectsState] = useState({
     selectedProjectId: undefined,
-    projects: []
+    projects: [],
+    tasks: []
   })
+  function handleAddTask(text){
+    setProjectsState(prevState=>{
+      const taskId= Math.random();
+      const newTask={
+        text:text,
+        projectId:prevState.selectedProjectId,
+        id:taskId,
+      };
+      return{
+      ...prevState,
+      tasks:[newTask,...prevState.tasks]
+      }
+    })
+    
+  }
+  function handleDeleteTask(id){
+    setProjectsState(prevState=>{
+   
+      return{
+        ...prevState,
+      tasks: prevState.tasks.filter(
+      (task) =>task.id !== id),
+      }
+    });
+
+
+  }
   function handleStartAddProject(){
     setProjectsState(prevState=>{
       return{
@@ -50,9 +78,27 @@ function handleCancelAddProject(){
     })
 }
 
+function handleDelete(){
+ setProjectsState(prevState=>{
+   console.log("Deleting:", prevState.selectedProjectId);
+  const ProjectIdToDelete = prevState.selectedProjectId;
+      return{
+        ...prevState,
+      selectedProjectId: undefined,
+      projects: prevState.projects.filter(
+      (project) =>project.id !== ProjectIdToDelete),
+      }
+    });
+
+}
+
 
   const selectedProject = projectsState.projects.find(project => project.id === projectsState.selectedProjectId);
-  let content =<SelectedProject project = {selectedProject}/>;
+  let content =<SelectedProject project = {selectedProject}
+   onDelete={handleDelete}
+   onAddTasks = {handleAddTask} 
+   onDeleteTasks={handleDeleteTask}
+   tasks={projectsState.tasks}/>;
 
   if  (projectsState.selectedProjectId === null){
     content = <NewProject onAdd ={handleAddProject} onCancel = {handleCancelAddProject}/>
